@@ -12,10 +12,17 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { images } from "@/constants/images";
 import { languages } from "@/data/languages";
+import { useLanguageStore } from "@/store/language-store";
 
 export default function LanguageSelection() {
+  const currentLanguage = useLanguageStore((state) => state.selectedLanguage);
+  const setSelectedLanguage = useLanguageStore(
+    (state) => state.setSelectedLanguage,
+  );
   const [search, setSearch] = useState("");
-  const [selectedCode, setSelectedCode] = useState(languages[0]?.code ?? "");
+  const [selectedCode, setSelectedCode] = useState(
+    currentLanguage?.code ?? languages[0]?.code ?? "",
+  );
 
   const filteredLanguages = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
@@ -45,10 +52,8 @@ export default function LanguageSelection() {
       return;
     }
 
-    router.replace({
-      pathname: "/",
-      params: { selectedLanguage: selectedLanguage.name },
-    });
+    setSelectedLanguage(selectedLanguage);
+    router.replace("/");
   };
 
   return (

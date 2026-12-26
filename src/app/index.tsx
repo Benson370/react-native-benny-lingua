@@ -1,13 +1,11 @@
-import { useAuth, useClerk } from "@clerk/expo";
-import { Link, Redirect, useLocalSearchParams } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { useAuth } from "@clerk/expo";
+import { Redirect, type Href } from "expo-router";
+import { useLanguageStore } from "@/store/language-store";
 
 export default function Index() {
   const { isLoaded, isSignedIn } = useAuth();
-  const { signOut } = useClerk();
-  const { selectedLanguage } = useLocalSearchParams<{
-    selectedLanguage?: string;
-  }>();
+  const selectedLanguage = useLanguageStore((state) => state.selectedLanguage);
+  const hasHydrated = useLanguageStore((state) => state.hasHydrated);
 
   if (!isLoaded) {
     return null;
@@ -17,32 +15,15 @@ export default function Index() {
     return <Redirect href="/onboarding" />;
   }
 
-  return (
-    <View className="flex-1 items-center justify-center gap-6 bg-background px-6">
-      <Text className="type-h1 text-lingua-purple">Benny Lingua</Text>
-      {typeof selectedLanguage === "string" && (
-        <Text className="type-body-medium text-ink-muted">
-          You’re ready to learn {selectedLanguage}!
-        </Text>
-      )}
-      <Link href="/language-selection" asChild>
-        <Pressable className="rounded-2xl bg-lingua-purple px-6 py-4 active:opacity-80">
-          <Text className="font-poppins-semibold text-base text-white">
-            Choose a language
-          </Text>
-        </Pressable>
-      </Link>
-      <Pressable
-        accessibilityRole="button"
-        className="rounded-2xl border border-lingua-purple px-6 py-4"
-        onPress={() => void signOut()}
-      >
-        <Text className="font-poppins-semibold text-base text-lingua-purple">
-          Sign out
-        </Text>
-      </Pressable>
-    </View>
-  );
+  if (!hasHydrated) {
+    return null;
+  }
+
+  if (!selectedLanguage) {
+    return <Redirect href="/language-selection" />;
+  }
+
+  return <Redirect href={"/(tabs)" as Href} />;
 }
 
 
