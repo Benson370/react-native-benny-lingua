@@ -1,0 +1,9 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+
+@import "nativewind/theme";
+@import "./src/theme/colors.css";
+@import "./src/theme/spacing.css";
+@import "./src/theme/surfaces.css";
+@import "./src/theme/typography.css";

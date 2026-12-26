@@ -1,0 +1,12 @@
+@theme {
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-pill: 9999px;
+
+  --shadow-card: 0 1px 3px rgba(13, 19, 43, 0.06);
+  --shadow-raised: 0 4px 12px rgba(13, 19, 43, 0.1);
+
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+  --duration-slow: 400ms;
+}

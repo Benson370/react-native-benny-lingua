@@ -156,7 +156,7 @@ If the user enables image generation:
 
 After generating images:
 
-- Place them inside the `assets/` folder
+- Place them inside the `assets` folder
 - Use clear and organized naming:
 
 ```txt
