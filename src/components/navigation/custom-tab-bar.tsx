@@ -1,27 +1,16 @@
 import { SymbolView } from "expo-symbols";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
-import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Animated, {
-  Easing,
-  ReduceMotion,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-
-const ACTIVE_INDICATOR_SIZE = 52;
-const INDICATOR_EASING = Easing.bezier(0.77, 0, 0.175, 1);
 
 const TAB_ITEMS = {
   index: {
     label: "Home",
-    icon: { ios: "house", android: "home", web: "home" },
+    icon: { ios: "house.fill", android: "home", web: "home" },
   },
   learn: {
     label: "Learn",
-    icon: { ios: "book", android: "menu_book", web: "menu_book" },
+    icon: { ios: "book.closed", android: "menu_book", web: "menu_book" },
   },
   "ai-teacher": {
     label: "AI Teacher",
@@ -56,50 +45,13 @@ export function CustomTabBar({
   navigateToTab,
 }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
-  const indicatorX = useSharedValue(0);
-  const [barWidth, setBarWidth] = useState(0);
-  const itemWidth = state.routes.length > 0 ? barWidth / state.routes.length : 0;
-
-  useEffect(() => {
-    if (itemWidth === 0) {
-      return;
-    }
-
-    indicatorX.set(
-      withTiming(itemWidth * state.index, {
-        duration: 250,
-        easing: INDICATOR_EASING,
-        reduceMotion: ReduceMotion.System,
-      }),
-    );
-  }, [indicatorX, itemWidth, state.index]);
-
-  const indicatorStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: indicatorX.get() }],
-  }));
 
   return (
     <View
-      className="mx-3 rounded-[30px] border border-[#f2f2f7] bg-white px-2 pt-2 shadow-lg shadow-slate-900/10"
+      className="mx-3 mb-1 rounded-[30px] border border-[#f2f2f7] bg-white px-2 pt-2 shadow-lg shadow-slate-900/10"
       style={{ paddingBottom: Math.max(insets.bottom, 8) }}
     >
-      <View
-        className="relative h-16 flex-row items-center"
-        onLayout={({ nativeEvent }) => {
-          const nextWidth = nativeEvent.layout.width;
-          setBarWidth((currentWidth) =>
-            currentWidth === nextWidth ? currentWidth : nextWidth,
-          );
-        }}
-      >
-        <Animated.View
-          className="absolute top-[6px] z-0 h-[52px] w-[52px] rounded-full bg-lingua-purple"
-          pointerEvents="none"
-          style={[
-            { left: (itemWidth - ACTIVE_INDICATOR_SIZE) / 2 },
-            indicatorStyle,
-          ]}
-        />
+      <View className="h-[62px] flex-row items-center">
         {state.routes.map((route, index) => {
           const item = TAB_ITEMS[route.name as keyof typeof TAB_ITEMS];
           const { options } = descriptors[route.key];
@@ -123,32 +75,26 @@ export function CustomTabBar({
               accessibilityLabel={options.tabBarAccessibilityLabel ?? item.label}
               accessibilityRole="tab"
               accessibilityState={{ selected: isFocused }}
-              className="z-10 h-full flex-1 items-center justify-center active:opacity-80"
+              className="h-full flex-1 items-center justify-center gap-1 active:opacity-75"
               onLongPress={() =>
                 emitter.emit({ type: "tabLongPress", target: route.key })
               }
               onPress={handlePress}
               testID={options.tabBarButtonTestID}
             >
-              <View
-                className={
-                  isFocused
-                    ? "h-12 w-12 items-center justify-center"
-                    : "items-center justify-center"
-                }
+              <SymbolView
+                name={item.icon}
+                size={23}
+                tintColor={isFocused ? "#6c4ef5" : "#858ba0"}
+                weight="medium"
+              />
+              <Text
+                className={`font-poppins-medium text-[11px] leading-4 ${
+                  isFocused ? "text-lingua-purple" : "text-ink-muted"
+                }`}
               >
-                <SymbolView
-                  name={item.icon}
-                  size={24}
-                  tintColor={isFocused ? "#ffffff" : "#6b7280"}
-                  weight="medium"
-                />
-              </View>
-              {!isFocused && (
-                <Text className="font-poppins-medium text-[11px] leading-4 text-ink-muted">
-                  {item.label}
-                </Text>
-              )}
+                {item.label}
+              </Text>
             </Pressable>
           );
         })}
