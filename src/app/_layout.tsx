@@ -1,10 +1,12 @@
 import "../../global.css";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ClerkProvider } from "@clerk/expo";
 import { tokenCache } from "@clerk/expo/token-cache";
 import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import { PostHogProvider } from "posthog-react-native";
+import { posthog } from "../config/posthog";
 
 const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
 
@@ -15,6 +17,19 @@ if (!publishableKey) {
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const pathname = usePathname();
+  const previousPathname = useRef<string | undefined>(undefined);
+
+  // Manual screen tracking for Expo Router, without spreading raw route params that could contain PII.
+  useEffect(() => {
+    if (previousPathname.current !== pathname) {
+      posthog?.screen(pathname, {
+        previous_screen: previousPathname.current ?? null,
+      });
+      previousPathname.current = pathname;
+    }
+  }, [pathname]);
+
   const [fontsLoaded, fontError] = useFonts({
     "Poppins-Regular": require("../../assets/fonts/Poppins-Regular.ttf"),
     "Poppins-Medium": require("../../assets/fonts/Poppins-Medium.ttf"),
@@ -36,7 +51,7 @@ export default function RootLayout() {
     throw fontError;
   }
 
-  return (
+  const appTree = (
     <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
@@ -47,5 +62,15 @@ export default function RootLayout() {
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
       </Stack>
     </ClerkProvider>
+  );
+
+  if (!posthog) {
+    return appTree;
+  }
+
+  return (
+    <PostHogProvider client={posthog} autocapture={{ captureScreens: false, captureTouches: true }}>
+      {appTree}
+    </PostHogProvider>
   );
 }
