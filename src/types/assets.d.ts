@@ -1,4 +1,4 @@
 declare module "*.png" {
-  const image: import("react-native").ImageSourcePropType;
+  const image: number;
   export default image;
 }
